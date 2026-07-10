@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💪 Workout Pro</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- ========== LOGIN SCREEN ========== -->
+    <div id="loginScreen" class="auth-container">
+        <div class="auth-box">
+            <h1>💪 Workout Pro</h1>
+            <p class="subtitle">Track your fitness journey</p>
+            
+            <!-- Login Form -->
+            <div id="loginForm">
+                <h2>Login</h2>
+                <input type="text" id="loginUsername" placeholder="Username" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button onclick="handleLogin()" class="btn-primary">Login</button>
+                <p class="switch-auth">
+                    <a href="#" onclick="showForgotPassword()">🔐 Forgot Password?</a>
+                </p>
+                <p class="switch-auth">Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" style="display:none;">
+                <h2>Create Account</h2>
+                <input type="text" id="registerUsername" placeholder="Username" required>
+                <input type="email" id="registerEmail" placeholder="Email">
+                <input type="password" id="registerPassword" placeholder="Password (min 6 chars)" required>
+                <input type="text" id="registerPhone" placeholder="Phone Number (optional)">
+                <button onclick="handleRegister()" class="btn-primary">Create Account</button>
+                <p class="switch-auth">Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+            </div>
+            
+            <!-- OTP Verification Form -->
+            <div id="otpForm" style="display:none;">
+                <h2>Verify OTP</h2>
+                <p>A 6-digit code has been sent to your email/phone</p>
+                <input type="text" id="otpInput" placeholder="Enter 6-digit code" maxlength="6">
+                <button onclick="handleOtpVerification()" class="btn-primary">Verify OTP</button>
+                <p class="switch-auth"><a href="#" onclick="resendOtp()">Resend OTP</a></p>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div id="forgotPasswordForm" style="display:none;">
+                <h2>🔐 Forgot Password</h2>
+                <p style="color: rgba(255,255,255,0.6); margin-bottom: 15px; font-size: 0.9rem;">
+                    Enter your phone number or email to receive a reset OTP
+                </p>
+                <input type="text" id="resetIdentifier" placeholder="Phone number or Email" required>
+                <button onclick="handleForgotPassword()" class="btn-primary">Send OTP</button>
+                <p class="switch-auth"><a href="#" onclick="showLogin()">Back to Login</a></p>
+            </div>
+
+            <!-- Reset OTP Verification Form -->
+            <div id="resetOtpForm" style="display:none;">
+                <h2>📱 Verify OTP</h2>
+                <p style="color: rgba(255,255,255,0.6); margin-bottom: 15px; font-size: 0.9rem;">
+                    A 6-digit code has been sent to your phone/email
+                </p>
+                <input type="text" id="resetOtpInput" placeholder="Enter 6-digit code" maxlength="6">
+                <button onclick="handleVerifyResetOtp()" class="btn-primary">Verify OTP</button>
+                <p class="switch-auth"><a href="#" onclick="showForgotPassword()">Resend OTP</a></p>
+            </div>
+
+            <!-- Set New Password Form -->
+            <div id="resetPasswordForm" style="display:none;">
+                <h2>🔑 Set New Password</h2>
+                <p style="color: rgba(255,255,255,0.6); margin-bottom: 15px; font-size: 0.9rem;">
+                    Choose a strong password
+                </p>
+                <input type="password" id="resetNewPassword" placeholder="New Password (min 6 chars)" required>
+                <input type="password" id="resetConfirmPassword" placeholder="Confirm Password" required>
+                <button onclick="handleResetPassword()" class="btn-primary">Reset Password</button>
+                <p class="switch-auth"><a href="#" onclick="showLogin()">Back to Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN APP ========== -->
+    <div id="mainApp" style="display:none;">
+        
+        <!-- ====== HEADER ====== -->
+        <header>
+            <div class="logo">
+                <h1>💪 Workout Pro</h1>
+            </div>
+            <div class="header-actions">
+                <button onclick="toggleTheme()" class="theme-toggle">🌙</button>
+                <span id="userDisplay" class="user-badge">👋 <span id="usernameDisplay"></span></span>
+                <button onclick="handleLogout()" class="btn-danger logout-btn">🚪</button>
+            </div>
+        </header>
+
+        <!-- ====== BOTTOM NAVIGATION ====== -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-page="home" onclick="showPage('home')">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </button>
+            <button class="nav-btn" data-page="workout" onclick="showPage('workout')">
+                <span class="nav-icon">💪</span>
+                <span class="nav-label">Workout</span>
+            </button>
+            <button class="nav-btn" data-page="profile" onclick="showPage('profile')">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">Profile</span>
+            </button>
+        </nav>
+
+        <!-- ====== HOME PAGE ====== -->
+        <div id="page-home" class="page-content active">
+            <!-- Stats Dashboard -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Workouts</h3>
+                    <p id="totalWorkouts">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Volume</h3>
+                    <p id="totalVolume">0 kg</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Best Lift</h3>
+                    <p id="bestLift">0 kg</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Streak</h3>
+                    <p id="streak">0 days</p>
+                </div>
+            </section>
+
+            <!-- Charts -->
+            <section class="charts-grid">
+                <div class="chart-container">
+                    <h3>📊 Weekly Volume</h3>
+                    <canvas id="volumeChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Recent Workouts -->
+            <section>
+                <h2>📜 Recent Workouts</h2>
+                <div id="recentWorkouts"></div>
+            </section>
+        </div>
+
+        <!-- ====== WORKOUT PAGE ====== -->
+        <div id="page-workout" class="page-content">
+            <!-- Quick Workout Button -->
+            <div class="quick-workout-btn">
+                <button onclick="startQuickWorkout()" class="btn-primary btn-large">⚡ Start Empty Workout</button>
+            </div>
+
+            <!-- Routines Section -->
+            <section id="routinesSection">
+                <div class="section-header">
+                    <h2>📋 My Routines</h2>
+                    <button onclick="showCreateRoutine()" class="btn-primary btn-small">+ New</button>
+                </div>
+                <div id="routinesList" class="routines-grid"></div>
+            </section>
+
+            <!-- Exercise Library -->
+            <section>
+                <h2>🏋️ Exercise Library</h2>
+                <input type="text" id="exerciseSearch" placeholder="Search exercises..." oninput="filterExercises()">
+                <div class="exercise-filters">
+                    <button class="filter-btn active" onclick="filterByMuscle('all')">All</button>
+                    <button class="filter-btn" onclick="filterByMuscle('chest')">Chest</button>
+                    <button class="filter-btn" onclick="filterByMuscle('back')">Back</button>
+                    <button class="filter-btn" onclick="filterByMuscle('legs')">Legs</button>
+                    <button class="filter-btn" onclick="filterByMuscle('shoulders')">Shoulders</button>
+                    <button class="filter-btn" onclick="filterByMuscle('arms')">Arms</button>
+                    <button class="filter-btn" onclick="filterByMuscle('core')">Core</button>
+                </div>
+                <div id="exercises" class="exercise-grid"></div>
+            </section>
+
+            <!-- Current Workout -->
+            <section id="workoutSection">
+                <div id="workoutHeader" style="display:none;">
+                    <div class="workout-header">
+                        <h2>🏋️ Log Workout</h2>
+                        <button onclick="finishWorkout()" class="btn-success btn-small">✅ Finish</button>
+                    </div>
+                    <div class="workout-stats">
+                        <div class="stat-mini">
+                            <span>⏱️ Duration</span>
+                            <span id="workoutDuration">0s</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span>📊 Volume</span>
+                            <span id="workoutVolume">0 kg</span>
+                        </div>
+                        <div class="stat-mini">
+                            <span>📝 Sets</span>
+                            <span id="workoutSetCount">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="currentWorkout" class="workout-container">
+                    <p class="empty-state">No active workout. Start one!</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ====== PROFILE PAGE ====== -->
+        <div id="page-profile" class="page-content">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-info">
+                    <h2 id="profileUsername">Username</h2>
+                    <p id="profileMemberSince">Member since: </p>
+                    <div class="profile-stats-mini">
+                        <span>🏋️ <span id="profileWorkouts">0</span> workouts</span>
+                        <span>📊 <span id="profileVolume">0</span> kg total</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workout History -->
+            <section>
+                <h2>📜 Workout History</h2>
+                <div id="workoutHistory" class="workout-history-list"></div>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- ========== MODALS ========== -->
+    
+    <!-- Add Custom Exercise to Workout Modal -->
+    <div id="customExerciseModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('customExerciseModal')">&times;</span>
+            <h2>Add Exercise to Workout</h2>
+            <form id="customExerciseForm">
+                <label>Exercise Name:</label>
+                <input type="text" id="customExerciseName" placeholder="e.g., Cable Fly" required>
+                <label>Muscle Group (optional):</label>
+                <select id="customMuscleGroup">
+                    <option value="Chest">Chest</option>
+                    <option value="Back">Back</option>
+                    <option value="Legs">Legs</option>
+                    <option value="Shoulders">Shoulders</option>
+                    <option value="Arms">Arms</option>
+                    <option value="Core">Core</option>
+                    <option value="Cardio">Cardio</option>
+                    <option value="Other">Other</option>
+                </select>
+                <button type="submit" class="btn-primary">Add to Workout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Custom Exercise to Routine Modal -->
+    <div id="customRoutineExerciseModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('customRoutineExerciseModal')">&times;</span>
+            <h2>Add Exercise to Routine</h2>
+            <form id="customRoutineExerciseForm">
+                <label>Exercise Name:</label>
+                <input type="text" id="customRoutineExerciseName" placeholder="e.g., Cable Fly" required>
+                <label>Muscle Group (optional):</label>
+                <select id="customRoutineMuscleGroup">
+                    <option value="Chest">Chest</option>
+                    <option value="Back">Back</option>
+                    <option value="Legs">Legs</option>
+                    <option value="Shoulders">Shoulders</option>
+                    <option value="Arms">Arms</option>
+                    <option value="Core">Core</option>
+                    <option value="Cardio">Cardio</option>
+                    <option value="Other">Other</option>
+                </select>
+                <button type="submit" class="btn-primary">Add to Routine</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Routine Modal -->
+    <div id="routineModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('routineModal')">&times;</span>
+            <h2>Create Routine</h2>
+            <form id="routineForm">
+                <label>Routine Name:</label>
+                <input type="text" id="routineName" placeholder="e.g., Push Day" required>
+                <label>Muscle Group:</label>
+                <select id="routineMuscleGroup">
+                    <option value="Push">Push</option>
+                    <option value="Pull">Pull</option>
+                    <option value="Legs">Legs</option>
+                    <option value="Full Body">Full Body</option>
+                    <option value="Upper">Upper</option>
+                    <option value="Lower">Lower</option>
+                    <option value="Cardio">Cardio</option>
+                </select>
+                <label>Description:</label>
+                <textarea id="routineDescription" placeholder="Optional description..."></textarea>
+                <button type="submit" class="btn-primary">Create Routine</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Exercise to Routine Modal (from library) -->
+    <div id="addExerciseToRoutineModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addExerciseToRoutineModal')">&times;</span>
+            <h2>Add Exercise to Routine</h2>
+            <form id="addExerciseToRoutineForm">
+                <label>Exercise:</label>
+                <select id="routineExerciseSelect" required></select>
+                <label>Default Sets:</label>
+                <input type="number" id="routineDefaultSets" value="3" min="1" max="10">
+                <label>Default Reps:</label>
+                <input type="number" id="routineDefaultReps" value="10" min="1" max="30">
+                <label>Default Weight (kg):</label>
+                <input type="number" id="routineDefaultWeight" value="0" step="0.5" min="0">
+                <label>Notes:</label>
+                <input type="text" id="routineExerciseNotes" placeholder="e.g., 3 sets of 10-12 reps">
+                <button type="submit" class="btn-primary">Add to Routine</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Routine Modal -->
+    <div id="viewRoutineModal" class="modal">
+        <div class="modal-content routine-view">
+            <span class="close" onclick="closeModal('viewRoutineModal')">&times;</span>
+            <div id="routineViewContent"></div>
+        </div>
+    </div>
+
+    <!-- YouTube Video Modal -->
+    <div id="youtubeModal" class="modal">
+        <div class="modal-content youtube-modal">
+            <span class="close" onclick="closeModal('youtubeModal')">&times;</span>
+            <h2>Exercise Form Guide</h2>
+            <div id="youtubeVideoContainer">
+                <iframe id="youtubeIframe" width="100%" height="315" src="" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workout Detail Modal -->
+    <div id="workoutDetailModal" class="modal">
+        <div class="modal-content workout-detail-modal">
+            <span class="close" onclick="closeModal('workoutDetailModal')">&times;</span>
+            <div id="workoutDetailContent"></div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
