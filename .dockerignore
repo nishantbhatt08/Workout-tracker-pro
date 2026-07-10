@@ -3,3 +3,6 @@
 data/
 .DS_Store
 *.log
+README.md
+LICENSE
+.gitignore

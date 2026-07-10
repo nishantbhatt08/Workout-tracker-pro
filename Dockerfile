@@ -1,17 +1,21 @@
-# Use OpenJDK 17 as the base image (like a clean kitchen)
 FROM openjdk:17-jdk-slim
 
-# Set the working directory inside the container
 WORKDIR /app
 
-# Copy everything from your project into the container
-COPY . /app
+# Copy everything from your project to the container
+COPY . .
 
-# Compile all Java files (cook the ingredients)
-RUN javac -cp "lib/*" -d . src/com/workout/*.java src/com/workout/models/*.java
+# Show files (for debugging)
+RUN echo "=== Checking files ===" && ls -la
 
-# Tell Render which port your app uses
+# Compile your Java code
+RUN echo "=== Compiling Java files ===" && javac -cp "lib/*" -d . src/com/workout/*.java src/com/workout/models/*.java
+
+# Show compiled files
+RUN echo "=== Compiled files ===" && ls -la
+
+# Expose the port your app uses
 EXPOSE 8080
 
-# Start your app (serve the meal)
+# Run your app
 CMD ["java", "-cp", ".:lib/*", "com.workout.Server"]
